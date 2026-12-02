@@ -19,9 +19,48 @@ ascii-art-web/
 ├── uv.lock              # Locked dependency versions
 ├── main.py              # FastAPI routes & Pydantic schemas
 ├── ascii_engine.py      # Core ASCII banner parser and renderer
-├── static/
-│   └── index.html       # Minimal frontend UI
-└── banner/              # 8-line ASCII font templates
-    ├── standard.txt
-    ├── shadow.txt
-    └── thinkertoy.txt
+└── static/
+    ├── index.html       # Minimal frontend UI
+    └── banner/          # 8-line ASCII font templates
+        ├── standard.txt
+        ├── shadow.txt
+        └── thinkertoy.txt
+```
+
+## Getting Started
+
+### Prerequisites
+
+* **Python 3.12+** (`requires-python = ">=3.12"`)
+* **[uv](https://docs.astral.sh/uv/)** for dependency and environment management
+
+### Installation & Running Locally
+
+Run these commands from the project root (the app resolves `static/` paths relative to the working directory):
+
+```bash
+# Clone the repository (if you haven't already)
+git clone https://github.com/01faruq/ascii-art-web.git
+cd ascii-art-web
+
+# Install dependencies into a local virtual environment
+uv sync
+
+# Start the development server
+uv run uvicorn main:app --reload
+```
+
+Once running, the service is available at:
+
+* **Web UI:** [http://127.0.0.1:8000](http://127.0.0.1:8000)
+* **Interactive API Docs (Swagger UI):** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+
+### API Example
+
+Send a `POST` request to `/ascii-art` with `text` (1–100 characters; use `\\n` in JSON for multiple lines) and `banner` (`"standard"`, `"shadow"`, or `"thinkertoy"`):
+
+```bash
+curl -X POST http://127.0.0.1:8000/ascii-art \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Hello", "banner": "standard"}'
+```
