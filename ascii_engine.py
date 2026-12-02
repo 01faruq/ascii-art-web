@@ -4,7 +4,7 @@ def generate_ascii(text: str, banner: str = "standard") -> str:
 
     # I open the requested banner file and normalize Windows line endings (\r\n)
     # to Unix (\n) so the line-index math works identically on any OS.
-    with open(f"banner/{banner}.txt", "r", encoding="utf-8") as file:
+    with open(f"static/banner/{banner}.txt", "r", encoding="utf-8") as file:
         banner_lines = file.read().replace("\r\n", "\n").split("\n")
 
     output_lines = []
