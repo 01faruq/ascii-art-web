@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASCII Art Generator</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 16px;
+      background: #f9fafb;
+      color: #111827;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    input, select, button {
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+    }
+    input { flex: 1; }
+    button {
+      background: #111827;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    button:hover { background: #374151; }
+    /* I use a <pre> tag because ASCII art relies on monospace fonts and exact spacing */
+    pre {
+      background: #111827;
+      color: #10b981;
+      padding: 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      min-height: 140px;
+      line-height: 1.2;
+    }
+  </style>
+</head>
+<body>
+  <h2>ASCII Art Generator</h2>
+
+  <div class="controls">
+    <input id="textInput" type="text" placeholder="Type something..." value="FastAPI" />
+    <select id="bannerSelect">
+      <option value="standard">Standard</option>
+      <option value="shadow">Shadow</option>
+      <option value="thinkertoy">Thinkertoy</option>
+    </select>
+    <button onclick="generateArt()">Generate</button>
+  </div>
+
+  <pre id="output">Click Generate to render ASCII art...</pre>
+
+  <script>
+    async function generateArt() {
+      const text = document.getElementById("textInput").value;
+      const banner = document.getElementById("bannerSelect").value;
+      const outputBox = document.getElementById("output");
+
+      // I send an asynchronous POST request with JSON headers so FastAPI's
+      // Pydantic parser knows how to read and validate the request body.
+      const response = await fetch("/ascii-art", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, banner })
+      });
+
+      const data = await response.json();
+
+      // If FastAPI returns 200 OK, I render the ASCII string; if it returns 422
+      // (e.g., empty text), I display the validation message.
+      if (response.ok) {
+        outputBox.textContent = data.art;
+      } else {
+        outputBox.textContent = "Validation Error: " + JSON.stringify(data.detail, null, 2);
+      }
+    }
+  </script>
+</body>
+</html>
